@@ -25,6 +25,14 @@ li a{font-weight:bold;font-size:1.08rem}
 .mine[hidden]{display:none}
 hr{border:0;border-top:1px solid var(--rule);margin:28px 0 8px}
 footer{font-size:.95rem;color:var(--foot)}
+.mock{margin:18px 0 4px;padding:14px 16px;border:2px solid var(--fg)}
+.mock h2{margin:0 0 .3em;border:0;padding:0}
+#mockBtn{font:bold 1.05rem "Times New Roman",Times,serif;color:var(--fg);background:transparent;border:2px solid var(--fg);padding:8px 16px;cursor:pointer;margin-top:4px}
+#mockBtn:hover{background:var(--fg);color:var(--bg)}
+.picks{margin:10px 0 0;padding-left:1.4em}
+.picks li{margin:.5em 0}
+.picks .cnt{color:var(--mute);font-size:.95rem}
+.picks .last{display:block;font-size:.9rem;color:var(--mute);font-style:italic}
 #themeBtn{float:right;font:inherit;font-size:.9rem;color:var(--fg);background:transparent;border:1px solid var(--rule);padding:2px 10px;cursor:pointer}
 #themeBtn:hover{border-color:var(--fg)}
 </style>
@@ -33,7 +41,24 @@ footer{font-size:.95rem;color:var(--foot)}
 <div class="wrap">
   <button id="themeBtn" type="button" aria-label="Switch between light and dark mode"></button>
   <h1>Accounting Drill Pads</h1>
-  <p>Ten practice drills, from your first journal entries to every section of the CPA exam. Every question is generated fresh and graded instantly with the work shown. Questions you miss are saved so you can redo them until you get them right. Each CPA drill also has a Simulations mode with exam-style, multi-part problems built around exhibits.</p>
+  <p>Ten practice drills, from your first journal entries to every section of the CPA exam. Every question is generated fresh and graded instantly with the work shown. Questions you miss are saved so you can redo them until you get them right. Each CPA drill also has exam-style task-based simulations built around exhibits, Research tasks where you find the citation in the authoritative literature, Document Review tasks where you correct a draft memo or report, and an Exam mode: a timed practice exam with a score report by topic.</p>
+
+  <div class="mock">
+    <h2>Full practice CPA exam</h2>
+    <p>A full-length mock exam for any section, built like the real one: five testlets (two of multiple-choice questions, three of simulations), a 4-hour clock and an optional 15-minute break. Your progress saves as you go.</p>
+    <button id="mockBtn" type="button" aria-expanded="false" aria-controls="mockPick">Take the real practice test</button>
+    <div id="mockPick" hidden>
+      <p style="margin-top:12px"><b>Choose a section:</b></p>
+      <ol class="picks">
+        <li><a href="aud.html#mock">AUD: Auditing and Attestation</a> <span class="cnt">· 78 questions, 7 simulations</span><span class="last" data-page="aud"></span></li>
+        <li><a href="far.html#mock">FAR: Financial Accounting and Reporting</a> <span class="cnt">· 50 questions, 7 simulations</span><span class="last" data-page="far"></span></li>
+        <li><a href="reg.html#mock">REG: Taxation and Regulation</a> <span class="cnt">· 72 questions, 8 simulations</span><span class="last" data-page="reg"></span></li>
+        <li><a href="bar.html#mock">BAR: Business Analysis and Reporting</a> <span class="cnt">· 50 questions, 7 simulations</span><span class="last" data-page="bar"></span></li>
+        <li><a href="isc.html#mock">ISC: Information Systems and Controls</a> <span class="cnt">· 82 questions, 6 simulations</span><span class="last" data-page="isc"></span></li>
+        <li><a href="tcp.html#mock">TCP: Tax Compliance and Planning</a> <span class="cnt">· 68 questions, 7 simulations</span><span class="last" data-page="tcp"></span></li>
+      </ol>
+    </div>
+  </div>
 
   <h2>Fundamentals</h2>
   <ol>
@@ -85,6 +110,20 @@ footer{font-size:.95rem;color:var(--foot)}
     <a href="https://ksilvers13.github.io/accountingdrillpads.github.io/">View the modern version</a>
   </footer>
 </div>
+<script>
+(function(){
+  const b=document.getElementById("mockBtn"),p=document.getElementById("mockPick");
+  b.onclick=()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));};
+  document.querySelectorAll(".picks .last").forEach(el=>{
+    let h=[],m=null;try{h=JSON.parse(localStorage.getItem("exam:"+el.dataset.page)||"[]");m=JSON.parse(localStorage.getItem("exam:"+el.dataset.page+":mock")||"null")}catch(e){}
+    const last=(Array.isArray(h)?h:[]).filter(r=>r.mock).pop();
+    const bits=[];
+    if(m&&Array.isArray(m.plan))bits.push(`Exam in progress: question ${m.i+1} of ${m.plan.length}. Open it to resume.`);
+    if(last)bits.push(`Last full mock (${last.d}): ${last.wpct!=null?last.wpct:last.pct}% weighted`);
+    if(bits.length){el.textContent=bits.join(" · ");if(m&&Array.isArray(m.plan)){p.hidden=false;b.setAttribute("aria-expanded","true")}}else el.remove();
+  });
+})();
+</script>
 <script>
 document.querySelectorAll(".mine").forEach(el=>{
   let s={};try{s=JSON.parse(localStorage.getItem(el.dataset.key)||"{}")}catch(e){}
