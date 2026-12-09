@@ -140,4 +140,6 @@
 
   paint();
   decorate(); // the first question rendered before this file loaded
+
+document.head.appendChild(Object.assign(document.createElement("script"), { src: "track.js" }));
 })();
