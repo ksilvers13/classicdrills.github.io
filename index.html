@@ -35,6 +35,8 @@ footer{font-size:.95rem;color:var(--foot)}
 .picks .last{display:block;font-size:.9rem;color:var(--mute);font-style:italic}
 #themeBtn{float:right;font:inherit;font-size:.9rem;color:var(--fg);background:transparent;border:1px solid var(--rule);padding:2px 10px;cursor:pointer}
 #themeBtn:hover{border-color:var(--fg)}
+.stats{font-size:.95rem;color:var(--mute);font-style:italic;margin:.6em 0}
+.stats b{color:var(--fg);font-style:normal}
 </style>
 </head>
 <body>
@@ -42,6 +44,7 @@ footer{font-size:.95rem;color:var(--foot)}
   <button id="themeBtn" type="button" aria-label="Switch between light and dark mode"></button>
   <h1>Accounting Drill Pads</h1>
   <p>Ten practice drills, from your first journal entries to every section of the CPA exam. Every question is generated fresh and graded instantly with the work shown. Questions you miss are saved so you can redo them until you get them right. Each CPA drill also has exam-style task-based simulations built around exhibits, Research tasks where you find the citation in the authoritative literature, Document Review tasks where you correct a draft memo or report, and an Exam mode: a timed practice exam with a score report by topic.</p>
+  <p class="stats" id="siteStats" hidden></p>
 
   <div class="mock">
     <h2>Full practice CPA exam</h2>
@@ -140,6 +143,20 @@ document.querySelectorAll(".mine").forEach(el=>{
   const paint=()=>{const d=cur()==="dark";btn.textContent=d?"Light mode":"Dark mode";btn.setAttribute("aria-pressed",String(d))};
   btn.addEventListener("click",()=>{const n=cur()==="dark"?"light":"dark";root.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}paint()});
   paint();
+})();
+</script>
+<script src="track.js"></script>
+<script>
+(function(){
+  if(typeof SHEET_URL==="undefined"||!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(SHEET_URL))return;
+  const el=document.getElementById("siteStats");
+  const n=v=>{v=Number(v);return isFinite(v)&&v>0?Math.floor(v):0};
+  fetch(SHEET_URL+"?t="+Date.now()).then(r=>r.json()).then(j=>{
+    const t=j&&j.stats;if(!t)return;
+    const f=x=>n(x).toLocaleString();
+    el.innerHTML=`<b>${f(t.visitors)}</b> ${n(t.visitors)===1?"visitor":"visitors"} · <b>${f(t.views)}</b> page ${n(t.views)===1?"view":"views"} · <b>${f(t.attempted)}</b> ${n(t.attempted)===1?"question":"questions"} answered`;
+    el.hidden=false;
+  }).catch(()=>{});
 })();
 </script>
 </body>
